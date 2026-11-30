@@ -12,6 +12,7 @@ env/
 .env
 .env.*
 !.env.example
+.vercel/
 
 # Temporary files and editor/OS metadata
 *.tmp
@@ -27,3 +28,4 @@ Thumbs.db
 # SQLite runtime sidecars (keep foodwaste.db, the bundled demo database)
 *.db-wal
 *.db-shm
+*.db-journal
