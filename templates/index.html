@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15803d">
+  <title>WasteLens AI — Waste Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to dashboard content</a>
+  <div class="app-shell">
+    <aside id="navigation-sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 4.5 4.5M7.5 12V10m2.5 2V7.5m2.5 4.5V9"/></svg></div>
+        <div>
+          <strong>WasteLens <span class="brand-ai">AI</span></strong>
+          <small>Waste Intelligence</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Dashboard sections">
+        <button class="nav-item active" type="button" data-tab="dashboard" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">◌</span><span>AI waste dashboard</span>
+        </button>
+        <button class="nav-item" type="button" data-tab="inventory">
+          <span class="nav-icon" aria-hidden="true">□</span><span>Kitchen inventory</span>
+        </button>
+        <button class="nav-item" type="button" data-tab="menu">
+          <span class="nav-icon" aria-hidden="true">◌</span><span>Menu &amp; recipes</span>
+        </button>
+        <button class="nav-item" type="button" data-tab="orders">
+          <span class="nav-icon" aria-hidden="true">⊞</span><span>Orders &amp; waste log</span>
+        </button>
+        <button class="nav-item" type="button" data-tab="reports">
+          <span class="nav-icon" aria-hidden="true">□</span><span>Daily reports &amp; history</span>
+        </button>
+      </nav>
+
+      <section class="sidebar-footer" aria-labelledby="presentation-title">
+        <div class="presentation-title">
+          <span class="signal-dot" aria-hidden="true"></span>
+          <h2 id="presentation-title">Presentation mode</h2>
+        </div>
+        <p>Use a complete operating history during a live walkthrough.</p>
+        <div class="presentation-actions">
+          <button id="load-demo-btn" class="button button-demo" type="button">Load 14-day demo</button>
+          <button id="reset-demo-btn" class="button button-quiet" type="button">Reset blank</button>
+        </div>
+      </section>
+    </aside>
+
+    <main id="main-content" class="main-content">
+      <header class="topbar">
+        <button id="sidebar-toggle-btn" class="sidebar-toggle" type="button" title="Minimize / Maximize Sidebar" aria-label="Toggle Navigation Sidebar" aria-controls="navigation-sidebar" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+        <div class="crumb">
+          <p id="page-kicker">Today’s operations</p>
+          <h1 id="page-title">AI waste dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="date-chip" title="Active operational date">
+            <span class="calendar-dot" aria-hidden="true"></span>
+            <span id="operational-date">Loading date</span>
+          </div>
+          <div class="efficiency-chip" title="Kitchen efficiency score">
+            <span>Efficiency</span><strong id="header-efficiency">—</strong>
+          </div>
+          <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Switch to dark mode">🌙 Dark</button>
+          <button class="button button-primary quick-add" type="button" data-tab-target="inventory">Add stock</button>
+        </div>
+      </header>
+
+      <div id="loading-bar" class="loading-bar" aria-hidden="true"></div>
+
+      <!-- Dashboard -->
+      <section id="tab-dashboard" class="tab-panel active" aria-labelledby="dashboard-heading">
+        <div class="page-intro dashboard-intro">
+          <div>
+            <p class="section-kicker">Daily control room</p>
+            <h2 id="dashboard-heading">Waste has a cost. Make it visible.</h2>
+            <p>Live cost signals from stock, recipes, and service—kept practical for a working kitchen.</p>
+          </div>
+          <div class="live-state"><span class="pulse-dot" aria-hidden="true"></span><span id="live-summary">Refreshing operations</span></div>
+        </div>
+
+        <div class="kpi-grid" aria-label="Waste management key performance indicators">
+          <article class="kpi-card kpi-danger">
+            <div class="kpi-label">Today’s waste loss</div>
+            <strong id="kpi-waste">₹0</strong>
+            <p id="kpi-waste-detail">Across every recorded bucket</p>
+          </article>
+          <article class="kpi-card kpi-green">
+            <div class="kpi-label">Kitchen efficiency</div>
+            <strong id="kpi-efficiency">0%</strong>
+            <p id="kpi-efficiency-detail">Waste-adjusted food cost</p>
+          </article>
+          <article class="kpi-card kpi-amber">
+            <div class="kpi-label">At-risk expiring stock</div>
+            <strong id="kpi-risk">₹0</strong>
+            <p id="kpi-risk-detail">Use these ingredients first</p>
+          </article>
+          <article class="kpi-card kpi-blue">
+            <div class="kpi-label">Unaccounted variance</div>
+            <strong id="kpi-variance">₹0</strong>
+            <p id="kpi-variance-detail">From physical stock audits</p>
+          </article>
+        </div>
+
+        <div class="analytics-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h3>Three-bucket waste split</h3><p>Exact cost loss by source</p></div><span class="total-pill" id="waste-chart-total">₹0</span></div>
+            <div class="chart-wrap chart-box doughnut-wrap"><canvas id="waste-doughnut" aria-label="Waste cost split chart" role="img"></canvas></div>
+            <div class="chart-key" id="waste-chart-key"></div>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h3>Highest-cost waste</h3><p>Today’s top losses by item</p></div></div>
+            <div class="chart-wrap chart-box bar-wrap"><canvas id="waste-bar" aria-label="Top wasted items chart" role="img"></canvas></div>
+          </article>
+          <article class="panel audit-panel">
+            <div class="panel-heading audit-head"><div><h3>Waste audit trail</h3><p>Trace every loss back to its root cause.</p></div><div id="waste-filter-pills" class="filter-pills" aria-label="Filter waste audit"></div></div>
+            <div class="table-scroll compact-table">
+              <table>
+                <thead><tr><th>Item</th><th>Quantity</th><th>Cost lost</th><th>Reason</th></tr></thead>
+                <tbody id="waste-audit-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <section class="insights-section" aria-labelledby="insights-heading">
+          <div class="section-heading"><div><p class="section-kicker">What to do next</p><h3 id="insights-heading">Kitchen actions, ranked by impact</h3></div></div>
+          <div id="insight-cards" class="insight-grid"></div>
+        </section>
+      </section>
+
+      <!-- Inventory -->
+      <section id="tab-inventory" class="tab-panel" aria-labelledby="inventory-heading" hidden>
+        <div class="page-intro split-heading">
+          <div><p class="section-kicker">Stock room</p><h2 id="inventory-heading">Kitchen inventory</h2><p>Opening carry-forward, fresh purchases, live stock, and physical variance in one working ledger.</p></div>
+          <button class="button button-primary" type="button" data-open-form="inventory-form">Add inventory purchase</button>
+        </div>
+
+        <form id="inventory-form" class="panel inline-form is-collapsible" novalidate>
+          <div class="form-heading"><h3>Add fresh stock</h3><button class="icon-button" type="button" data-close-form="inventory-form" aria-label="Close add stock form">×</button></div>
+          <div class="form-grid inventory-form-grid">
+            <label>Ingredient<input name="name" autocomplete="off" required maxlength="80" placeholder="e.g. Fresh coriander…"></label>
+            <label>Category<select name="category" required><option>Vegetables</option><option>Meat &amp; Poultry</option><option>Dairy</option><option>Grains &amp; Spices</option></select></label>
+            <label>Quantity<input name="quantity" autocomplete="off" inputmode="decimal" type="number" min="0.01" step="0.01" required></label>
+            <label>Unit<select name="unit" required><option>kg</option><option>L</option><option>pcs</option></select></label>
+            <label>Unit cost (₹)<input name="unit_cost" autocomplete="off" inputmode="decimal" type="number" min="0.01" step="0.01" required></label>
+            <label>Expiry date<input name="expiry_date" type="date" required></label>
+          </div>
+          <div class="form-actions"><button class="button button-primary" type="submit">Save inventory</button></div>
+        </form>
+
+        <div class="table-card panel">
+          <div class="panel-heading"><div><h3>Live ingredient ledger</h3><p id="inventory-caption">Current usable stock updates automatically after every served order.</p></div><span id="inventory-count" class="total-pill">0 items</span></div>
+          <div class="table-scroll inventory-table"><table>
+            <thead><tr><th>Ingredient</th><th>Opening</th><th>Purchased</th><th>Live stock</th><th>Physical audit</th><th>Unit cost</th><th>Value</th><th>Expiry</th><th>Action</th></tr></thead>
+            <tbody id="inventory-body"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- Menu -->
+      <section id="tab-menu" class="tab-panel" aria-labelledby="menu-heading" hidden>
+        <div class="page-intro split-heading">
+          <div><p class="section-kicker">Recipe intelligence</p><h2 id="menu-heading">Menu &amp; recipes</h2><p>Build dishes around actual stock, then watch cost, margin, and cookable capacity update live.</p></div>
+          <button class="button button-primary" type="button" data-open-form="menu-form">Create menu item</button>
+        </div>
+
+        <section class="expiring-bar panel" aria-labelledby="expiring-heading">
+          <div><span class="mini-status warning">Use first</span><h3 id="expiring-heading">Expiring-first recipe cues</h3><p>Prioritize these ingredients in the next recipe or service.</p></div>
+          <div id="expiring-ingredient-pills" class="ingredient-pills"></div>
+        </section>
+
+        <form id="menu-form" class="panel menu-form is-collapsible" novalidate>
+          <div class="form-heading"><div><h3>Build a menu item</h3><p>Each row maps the raw ingredient needed for one portion.</p></div><button class="icon-button" type="button" data-close-form="menu-form" aria-label="Close menu form">×</button></div>
+          <div class="form-grid menu-basics"><label>Dish name<input name="name" autocomplete="off" required maxlength="100" placeholder="e.g. Lemon rice bowl…"></label><label>Selling price (₹)<input name="selling_price" autocomplete="off" inputmode="decimal" type="number" min="1" step="0.01" required></label><label>Planned portions<input name="planned_portions" autocomplete="off" inputmode="numeric" type="number" min="1" step="1" required></label></div>
+          <div class="recipe-builder-heading"><h4>Ingredients per portion</h4><button id="add-recipe-row" class="button button-quiet button-small" type="button">Add ingredient</button></div>
+          <div id="recipe-rows" class="recipe-rows"></div>
+          <div class="recipe-preview"><div><span>Recipe cost / plate</span><strong id="new-recipe-cost">₹0.00</strong></div><div><span>Gross margin</span><strong id="new-recipe-margin">—</strong></div></div>
+          <div class="form-actions"><button class="button button-primary" type="submit">Save recipe</button></div>
+        </form>
+
+        <div id="menu-cards" class="menu-cards"></div>
+      </section>
+
+      <!-- Orders -->
+      <section id="tab-orders" class="tab-panel" aria-labelledby="orders-heading" hidden>
+        <div class="page-intro"><p class="section-kicker">Service desk</p><h2 id="orders-heading">Orders &amp; waste log</h2><p>Serve an order with exact stock deduction, then log plate return or over-prep while the cause is still fresh.</p></div>
+        <div class="service-grid">
+          <form id="order-form" class="panel pos-panel" novalidate>
+            <div class="panel-heading"><div><h3>New served order</h3><p>Only cookable dishes are offered.</p></div><span class="mini-status healthy">POS</span></div>
+            <label class="wide-label">Customer / table<input name="table_or_customer" autocomplete="off" required maxlength="80" placeholder="e.g. Table 7 or Priya Sharma…"></label>
+            <div class="order-builder-heading"><h4>Order items</h4><button id="add-order-row" class="button button-quiet button-small" type="button">Add dish</button></div>
+            <div id="order-rows" class="order-rows"></div>
+            <div class="order-total"><span>Order total</span><strong id="order-total">₹0.00</strong></div>
+            <button class="button button-primary button-full" type="submit">Accept &amp; serve order</button>
+          </form>
+
+          <div class="waste-logger-stack">
+            <section class="panel served-orders-panel">
+              <div class="panel-heading"><div><h3>Plate return audit</h3><p>One tap per served order. Each order can be audited once.</p></div><span id="served-count" class="total-pill">0 waiting</span></div>
+              <div id="served-orders-list" class="served-orders-list"></div>
+            </section>
+            <form id="overprep-form" class="panel overprep-panel" novalidate>
+              <div class="panel-heading"><div><h3>Kitchen over-prep</h3><p>Record an unsold cooked batch before close.</p></div></div>
+              <div class="form-grid overprep-grid"><label>Dish<select name="menu_item_id" required id="overprep-menu"></select></label><label>Unsold portions<input name="unsold_portions" autocomplete="off" inputmode="decimal" type="number" min="0.01" step="0.01" required></label><label>Reason<select name="reason_tag"><option>Over-prepared Batch</option><option>Kitchen Spoilage</option></select></label></div>
+              <button class="button button-warning" type="submit">Log over-prep waste</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="tab-reports" class="tab-panel" aria-labelledby="reports-heading" hidden>
+        <div class="page-intro split-heading">
+          <div><p class="section-kicker">Night close</p><h2 id="reports-heading">Daily reports &amp; history</h2><p>Close the current operating day only when service is complete. Usable stock and recipe maps carry forward together.</p></div>
+          <div class="report-actions"><button id="print-report-btn" class="button button-quiet" type="button">Print / save PDF</button><button id="day-close-btn" class="button button-danger" type="button">Close day &amp; carry forward</button></div>
+        </div>
+        <section class="panel current-report print-report">
+          <div class="panel-heading"><div><h3>Current operational report</h3><p id="report-date-label">—</p></div><span id="report-efficiency" class="score-badge">—</span></div>
+          <div id="current-report-metrics" class="report-metrics"></div>
+        </section>
+
+        <section class="panel trend-panel">
+          <div class="panel-heading"><div><h3>Waste cost vs. kitchen efficiency</h3><p>Latest 14 completed operating days; today is included when fewer are available.</p></div></div>
+          <div class="chart-wrap chart-box trend-wrap"><canvas id="trend-chart" aria-label="14 day waste and kitchen efficiency trend chart" role="img"></canvas></div>
+        </section>
+
+        <section class="panel archive-panel">
+          <div class="panel-heading"><div><h3>Historical archive</h3><p>Open a completed day for its stock carry-forward and waste evidence.</p></div><span id="archive-count" class="total-pill">0 saved days</span></div>
+          <div class="table-scroll"><table><thead><tr><th>Operational date</th><th>Orders</th><th>Revenue</th><th>Waste cost</th><th>Efficiency</th><th></th></tr></thead><tbody id="reports-body"></tbody></table></div>
+          <div id="report-detail" class="report-detail" hidden></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <aside id="developer-card" class="developer-card" aria-label="Developer credit">
+    <button id="developer-collapse" class="developer-collapse" type="button" aria-label="Minimize developer card" title="Minimize developer card" aria-expanded="true">−</button>
+    <button id="developer-expand" class="developer-expand" type="button" aria-label="Expand developer card" title="Expand developer card" hidden><span class="developer-avatar developer-avatar-chip"><img id="developer-chip-photo" alt="" width="52" height="52" hidden><span aria-hidden="true">JA</span></span></button>
+    <div class="developer-content">
+      <div class="developer-avatar"><img id="developer-photo" alt="" width="52" height="52" hidden><span aria-hidden="true">JA</span></div>
+      <strong id="developer-name">Juber Ansari</strong>
+      <p id="developer-tagline">Developed by Juber Ansari</p>
+      <div class="developer-socials">
+        <a id="social-linkedin" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.2 3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4ZM3.4 8.8H7V21H3.4zM9.2 8.8h3.5v1.7h.1c.5-.9 1.7-2 3.5-2 3.7 0 4.4 2.4 4.4 5.5v7h-3.6v-6.2c0-1.5 0-3.4-2.1-3.4s-2.4 1.6-2.4 3.3V21H9.2z"/></svg></a>
+        <a id="social-github" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 7c.85 0 1.7.12 2.5.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.59c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+        <a id="social-instagram" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+      </div>
+    </div>
+  </aside>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <template id="empty-state-template"><div class="empty-state"><span class="empty-mark">⌁</span><p></p></div></template>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
